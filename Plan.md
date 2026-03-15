@@ -133,7 +133,7 @@ This is a suggestion, not a commitment. We should stop earlier if one file is st
 - 2026-03-14: A later milestone should add tools for searching large local JSON files.
 - 2026-03-14: `zod` is acceptable for tool input validation in v1.
 - 2026-03-14: File tools should be restricted to the current workspace root; parent traversal and absolute paths outside the workspace should be rejected in v1.
-- 2026-03-14: The provider session should carry OpenAI `previous_response_id` state rather than replaying the full conversation back through the provider on every follow-up turn.
+- 2026-03-14: The provider instance should own OpenAI `previous_response_id` continuation state internally rather than leaking provider session blobs through the agent loop.
 - 2026-03-14: Tool outputs should be summarized with a generic JSON-based formatter first, then truncated by character count before the next model turn.
 - 2026-03-14: Remove streaming from milestone 1; keep the provider turn-based until a stronger UX need appears.
 
@@ -148,6 +148,7 @@ This is a suggestion, not a commitment. We should stop earlier if one file is st
 - If provider-facing tool schemas need JSON Schema, we should adapt from the zod definitions instead of maintaining two parallel definitions by hand.
 - The first truncation pass can be generic unless the read-only tools immediately show that per-tool formatting is clearer.
 - `list_files` and `read_file` should resolve paths relative to the workspace root and reject anything that escapes that boundary.
+- One provider instance should map to one conversation for now; continuation state is internal to the provider implementation.
 
 ## Concrete First Milestone
 

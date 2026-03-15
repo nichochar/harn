@@ -32,7 +32,6 @@ describe("agent loop", () => {
   test("executes tool calls and feeds summarized outputs into the next turn", async () => {
     const provider = new FakeProvider([
       {
-        session: { previousResponseId: "resp_1" },
         assistantText: "",
         toolCalls: [
           {
@@ -43,7 +42,6 @@ describe("agent loop", () => {
         ],
       },
       {
-        session: { previousResponseId: "resp_2" },
         assistantText: "done",
         toolCalls: [],
       },

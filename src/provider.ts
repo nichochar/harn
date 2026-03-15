@@ -1,7 +1,5 @@
 import type { z } from "zod";
 
-export type ProviderSessionState = Record<string, unknown>;
-
 export interface ProviderToolDefinition {
   name: string;
   description: string;
@@ -33,13 +31,11 @@ export type ProviderTurnInput =
 export interface ProviderTurnRequest {
   model: string;
   systemPrompt?: string;
-  session?: ProviderSessionState;
   input: ProviderTurnInput;
   tools: ProviderToolDefinition[];
 }
 
 export interface ProviderTurnResult {
-  session: ProviderSessionState;
   assistantText: string;
   toolCalls: ProviderToolCall[];
 }

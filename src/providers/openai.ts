@@ -3,14 +3,11 @@ import { zodResponsesFunction } from "openai/helpers/zod";
 import type { ResponseInputItem } from "openai/resources/responses/responses";
 import type {
   Provider,
-  ProviderSessionState,
   ProviderToolCall,
   ProviderTurnInput,
   ProviderTurnRequest,
   ProviderTurnResult,
 } from "../provider.ts";
-
-const OPENAI_PREVIOUS_RESPONSE_ID_KEY = "previousResponseId";
 
 function buildInput(input: ProviderTurnInput): string | Array<ResponseInputItem> {
   if (input.type === "user_message") {
@@ -22,11 +19,6 @@ function buildInput(input: ProviderTurnInput): string | Array<ResponseInputItem>
     call_id: result.callId,
     output: result.output,
   }));
-}
-
-function getPreviousResponseId(session?: ProviderSessionState): string | undefined {
-  const value = session?.[OPENAI_PREVIOUS_RESPONSE_ID_KEY];
-  return typeof value === "string" ? value : undefined;
 }
 
 function collectToolCalls(response: { output: Array<{ type: string }> }): ProviderToolCall[] {
@@ -54,6 +46,8 @@ function collectToolCalls(response: { output: Array<{ type: string }> }): Provid
 }
 
 export class OpenAIResponsesProvider implements Provider {
+  private previousResponseId: string | undefined;
+
   constructor(private readonly client: OpenAI) {}
 
   async runTurn(request: ProviderTurnRequest): Promise<ProviderTurnResult> {
@@ -61,7 +55,7 @@ export class OpenAIResponsesProvider implements Provider {
       model: request.model,
       instructions: request.systemPrompt,
       input: buildInput(request.input),
-      previous_response_id: getPreviousResponseId(request.session),
+      previous_response_id: this.previousResponseId,
       parallel_tool_calls: false,
       tools: request.tools.map((tool) =>
         zodResponsesFunction({
@@ -72,10 +66,9 @@ export class OpenAIResponsesProvider implements Provider {
       ),
     });
 
+    this.previousResponseId = response.id;
+
     return {
-      session: {
-        [OPENAI_PREVIOUS_RESPONSE_ID_KEY]: response.id,
-      },
       assistantText: response.output_text,
       toolCalls: collectToolCalls(response),
     };

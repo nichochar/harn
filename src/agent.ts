@@ -1,7 +1,6 @@
 import { DEFAULT_TOOL_OUTPUT_MAX_CHARS, formatToolExecutionForModel } from "./format.ts";
 import type {
   Provider,
-  ProviderSessionState,
   ProviderToolCall,
   ProviderToolResult,
   ProviderTurnInput,
@@ -55,7 +54,6 @@ export interface AgentSession {
 
 export function createAgentSession(config: AgentConfig): AgentSession {
   const transcript: TranscriptEntry[] = [];
-  let providerSession: ProviderSessionState | undefined;
 
   return {
     get transcript() {
@@ -77,12 +75,9 @@ export function createAgentSession(config: AgentConfig): AgentSession {
         const turn = await config.provider.runTurn({
           model: config.model,
           systemPrompt: config.systemPrompt,
-          session: providerSession,
           input: pendingInput,
           tools: config.tools,
         });
-
-        providerSession = turn.session;
 
         if (turn.assistantText.length > 0) {
           transcript.push({
