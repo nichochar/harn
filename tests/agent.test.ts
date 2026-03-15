@@ -24,10 +24,6 @@ class FakeProvider implements Provider {
       throw new Error("Fake provider ran out of scripted turns.");
     }
 
-    if (turn.assistantText.length > 0) {
-      request.onTextDelta?.(turn.assistantText);
-    }
-
     return turn;
   }
 }
@@ -75,9 +71,16 @@ describe("agent loop", () => {
       maxToolOutputChars: 500,
     });
 
-    const result = await agent.runUserTurn("say hello");
+    const observedToolCalls: string[] = [];
+
+    const result = await agent.runUserTurn("say hello", {
+      onToolCall(call) {
+        observedToolCalls.push(call.name);
+      },
+    });
 
     expect(result).toEqual({ text: "done" });
+    expect(observedToolCalls).toEqual(["echo"]);
     expect(provider.requests).toHaveLength(2);
     expect(provider.requests[0]?.input).toEqual({
       type: "user_message",

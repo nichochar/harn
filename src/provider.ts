@@ -36,7 +36,6 @@ export interface ProviderTurnRequest {
   session?: ProviderSessionState;
   input: ProviderTurnInput;
   tools: ProviderToolDefinition[];
-  onTextDelta?: (delta: string) => void;
 }
 
 export interface ProviderTurnResult {

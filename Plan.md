@@ -24,15 +24,15 @@ Build a very simple terminal-based agentic loop in TypeScript, inspired by the s
 
 ### Phase 0: Thin provider wrapper + baseline chat loop
 
-Goal: one-turn and then multi-turn terminal chat with streaming output.
+Goal: one-turn and then multi-turn terminal chat with full-turn responses.
 
 Deliverables:
 
-- Define a small provider interface for "send conversation, receive streamed assistant events".
+- Define a small provider interface for "send turn input, receive assistant text plus tool calls".
 - Add an OpenAI implementation backed by the Responses API.
 - Read user input from the terminal.
 - Persist in-memory conversation history for the current session.
-- Stream assistant text to stdout.
+- Print assistant text to stdout after each completed turn.
 - Keep the code path small enough to read in one sitting.
 
 ### Phase 1: Tool contract
@@ -114,7 +114,7 @@ This is a suggestion, not a commitment. We should stop earlier if one file is st
 - The first concrete use case is read-only repo exploration, which makes the initial tool set much simpler and safer.
 - A later target use case is searching large local JSON files, so output sizing and summarization need to be part of the design early.
 - The initial filesystem boundary should be the current workspace root so tool behavior is predictable and easy to reason about.
-- The OpenAI SDK already exposes `responses.stream(...)`, which is cleaner for the provider layer than manually iterating the lower-level streaming return from `responses.create(...)`.
+- For this repo, streaming adds callback and event-handling complexity without changing the core tool loop very much, because tool execution still happens after a completed response.
 - The SDK also ships `zodResponsesFunction(...)`, so zod can stay the source of truth for tool schemas without hand-writing JSON Schema glue.
 
 ## Decision Log
@@ -135,6 +135,7 @@ This is a suggestion, not a commitment. We should stop earlier if one file is st
 - 2026-03-14: File tools should be restricted to the current workspace root; parent traversal and absolute paths outside the workspace should be rejected in v1.
 - 2026-03-14: The provider session should carry OpenAI `previous_response_id` state rather than replaying the full conversation back through the provider on every follow-up turn.
 - 2026-03-14: Tool outputs should be summarized with a generic JSON-based formatter first, then truncated by character count before the next model turn.
+- 2026-03-14: Remove streaming from milestone 1; keep the provider turn-based until a stronger UX need appears.
 
 ## Open Questions
 
@@ -158,7 +159,7 @@ Build this first:
 4. Add a tiny tool registry with `list_files` and `read_file`.
 5. Implement a sequential loop:
    - send user turn
-   - stream assistant output
+   - receive a completed assistant turn
    - if tool calls are requested, execute them
    - summarize/truncate the results
    - send them back through the provider
@@ -169,7 +170,7 @@ This gives us the core harness without shell execution, persistence, or UI distr
 ## Milestone 1 Checklist
 
 - [x] Replace the disposable entrypoint with a stdin/stdout REPL.
-- [x] Add a thin provider interface for streamed text and tool-call turns.
+- [x] Add a thin provider interface for full-turn text and tool-call turns.
 - [x] Implement an OpenAI Responses provider behind that interface.
 - [x] Define a `Tool` contract backed by `zod`.
 - [x] Add a toolbox registry with `list_files` and `read_file`.
@@ -177,7 +178,7 @@ This gives us the core harness without shell execution, persistence, or UI distr
 - [x] Add generic truncation helpers for tool outputs.
 - [x] Implement the sequential agent loop:
   - [x] send the user message plus prior conversation
-  - [x] stream assistant text
+  - [x] receive completed assistant text
   - [x] collect native tool calls
   - [x] execute tools locally
   - [x] feed summarized tool outputs into the next provider turn

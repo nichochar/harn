@@ -50,31 +50,13 @@ while (true) {
     break;
   }
 
-  let wroteAssistantText = false;
-
-  process.stdout.write("\nassistant> ");
-
   const result = await agent.runUserTurn(trimmed, {
-    onAssistantTextDelta(delta) {
-      wroteAssistantText = true;
-      process.stdout.write(delta);
-    },
     onToolCall(call) {
-      if (wroteAssistantText) {
-        process.stdout.write("\n");
-      }
-
-      process.stdout.write(`[tool:${call.name}] ${call.arguments}\n`);
-      wroteAssistantText = false;
-      process.stdout.write("assistant> ");
+      console.log(`tool> ${call.name} ${call.arguments}`);
     },
   });
 
-  if (!wroteAssistantText && result.text.length === 0) {
-    process.stdout.write("(no output)");
-  }
-
-  process.stdout.write("\n");
+  console.log(`assistant> ${result.text.length > 0 ? result.text : "(no output)"}`);
 }
 
 rl.close();

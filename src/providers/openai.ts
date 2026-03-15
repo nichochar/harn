@@ -57,7 +57,7 @@ export class OpenAIResponsesProvider implements Provider {
   constructor(private readonly client: OpenAI) {}
 
   async runTurn(request: ProviderTurnRequest): Promise<ProviderTurnResult> {
-    const stream = this.client.responses.stream({
+    const response = await this.client.responses.create({
       model: request.model,
       instructions: request.systemPrompt,
       input: buildInput(request.input),
@@ -72,22 +72,11 @@ export class OpenAIResponsesProvider implements Provider {
       ),
     });
 
-    let assistantText = "";
-
-    for await (const event of stream) {
-      if (event.type === "response.output_text.delta") {
-        assistantText += event.delta;
-        request.onTextDelta?.(event.delta);
-      }
-    }
-
-    const response = await stream.finalResponse();
-
     return {
       session: {
         [OPENAI_PREVIOUS_RESPONSE_ID_KEY]: response.id,
       },
-      assistantText,
+      assistantText: response.output_text,
       toolCalls: collectToolCalls(response),
     };
   }

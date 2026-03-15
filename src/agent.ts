@@ -27,7 +27,6 @@ export type TranscriptEntry =
     };
 
 export interface AgentCallbacks {
-  onAssistantTextDelta?: (delta: string) => void;
   onToolCall?: (call: ProviderToolCall) => void;
   onToolResult?: (result: {
     call: ProviderToolCall;
@@ -81,7 +80,6 @@ export function createAgentSession(config: AgentConfig): AgentSession {
           session: providerSession,
           input: pendingInput,
           tools: config.tools,
-          onTextDelta: callbacks.onAssistantTextDelta,
         });
 
         providerSession = turn.session;
